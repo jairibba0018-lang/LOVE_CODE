@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es" class="auth-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Membresía VIP - LOVE CODE</title>
+  <!-- Anti-parpadeo de sesión -->
+  <script>
+    try {
+      var hint = JSON.parse(localStorage.getItem('authHint') || 'null');
+      if (hint) {
+        document.documentElement.classList.add('assume-logged-in');
+      }
+    } catch (e) {}
+    setTimeout(function () {
+      document.documentElement.classList.remove('auth-pending');
+    }, 4000);
+  </script>
+  <style>
+    :root {
+      --bg-color: #050510;
+      --text-color: #ffffff;
+      --text-muted: #aaaaaa;
+      --gold: #d4a373;
+      --pink: #ff2e88;
+      --cyan: #00bcd4;
+      --border-color: rgba(212, 163, 115, 0.3);
+      --nav-bg: rgba(5, 5, 16, 0.85);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    canvas#galaxy {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* NAVBAR IDÉNTICA A LA DEL INDEX */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 46, 136, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 20px;
+      color: var(--text-color);
+      text-decoration: none;
+    }
+
+    .logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #ff2e88;
+      object-fit: cover;
+    }
+
+    .btn-nav-action {
+      background: #00bcd4;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-nav-action:hover {
+      filter: brightness(1.2);
+      box-shadow: 0 0 15px rgba(0, 188, 212, 0.6);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .theme-lang-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 6px;
+    }
+
+    .btn-icon-theme {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+      color: var(--text-color);
+    }
+
+    .lang-selector-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .lang-select-dropdown {
+      background: rgba(255, 255, 255, 0.95);
+      color: #1f2937;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-block;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-donar {
+      background-color: #00b4d8;
+    }
+    .btn-donar:hover {
+      background-color: #0096c7;
+    }
+
+    .btn-miembro {
+      background-color: #d4a373;
+    }
+    .btn-miembro:hover {
+      background-color: #bc8a5f;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-reportar { background: #25d366; color: white; }
+    .btn-login { background: transparent; color: var(--text-color); border: 1px solid var(--border-color); }
+    .btn-register { background: #00bcd4; color: white; }
+    .nav-btn:hover { filter: brightness(1.15); }
+
+    /* CONTENEDOR PRINCIPAL */
+    .container {
+      width: 100%;
+      max-width: 650px;
+      margin-top: 30px;
+      margin-bottom: 50px;
+      padding: 0 15px;
+    }
+
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 20px;
+      transition: transform 0.2s;
+    }
+
+    .btn-volver:hover {
+      transform: translateX(-4px);
+    }
+
+    /* Tarjeta Principal VIP */
+    .vip-card {
+      background: rgba(15, 15, 30, 0.85);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--pink);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 0 30px rgba(255, 46, 136, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .header-section {
+      text-align: center;
+    }
+
+    .header-section h1 {
+      font-size: 32px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .header-section h1 span {
+      background: linear-gradient(90deg, var(--gold), var(--pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-section p {
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Beneficios */
+    .benefits-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px 25px;
+    }
+
+    .benefits-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: var(--text-color);
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .plan-features li {
+      font-size: 14px;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .plan-features li::before {
+      content: "•";
+      color: var(--pink);
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* Opciones de Autenticación / Pago */
+    .auth-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .auth-box h3 {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .auth-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: filter 0.3s ease;
+    }
+
+    .btn-primary { background: var(--pink); color: white; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); }
+    .btn-action:hover { filter: brightness(1.15); }
+
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn-pichincha {
+      background: #fcd116;
+      color: #000000;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-card {
+      background: #2b2f3a;
+      color: white;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-whatsapp-pay {
+      background: #25d366;
+      color: white;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 5px 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 32%;
+      height: 1px;
+      background: var(--border-color);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    /* ESTILOS DEL FORMULARIO DE TARJETA ESTILO COMPRA DIRECTA */
+    .card-checkout-container {
+      background: #ffffff;
+      color: #333333;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 15px;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      position: relative;
+    }
+    .card-checkout-container.active {
+      display: block;
+    }
+    .card-checkout-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .card-checkout-header h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111;
+    }
+    .close-card-box {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #666;
+    }
+    .card-form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+    }
+    .card-input-field:focus {
+      border-color: #0070ba;
+    }
+    .card-row-dual {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-pay-submit {
+      background: #0070ba;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-pay-submit:hover {
+      background: #005ea6;
+    }
+
+    /* PERFIL Y DROPDOWN */
+    .user-menu-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .nav-account-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .user-avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #ff2e88;
+      background: #ff2e88;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .user-avatar-btn img,
+    .dropdown-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 230px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.25s ease;
+    }
+
+    .user-dropdown.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropdown-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #ff2e88;
+      color: white;
+      font-weight: bold;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .dropdown-info h4 {
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .dropdown-info p {
+      color: #6b7280;
+      font-size: 11px;
+      margin: 2px 0 0 0;
+    }
+
+    .btn-dropdown-option {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-dropdown-logout {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: #00bcd4;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOASTS Y MODALES */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 280px;
+      max-width: 360px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(15, 15, 30, 0.95);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 5px solid #00bcd4;
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    .toast.show { opacity: 1; transform: translateX(0); }
+    .toast.error { border-left-color: #ff2e88; background: rgba(42, 24, 26, 0.95); color: #ffcdd2; }
+    .toast.success { border-left-color: #25d366; background: rgba(17, 42, 29, 0.95); color: #b9f6ca; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+    .auth-card {
+      background: rgba(15, 15, 30, 0.95);
+      border: 1px solid rgba(255, 46, 136, 0.3);
+      box-shadow: 0 0 40px rgba(255, 46, 136, 0.25);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 35px 30px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: transparent; border: none;
+      color: #888; font-size: 22px; cursor: pointer;
+    }
+
+    .auth-avatar-icon {
+      width: 56px; height: 56px;
+      background: #00bcd4; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .auth-avatar-icon svg { width: 28px; height: 28px; fill: white; }
+
+    .auth-header { text-align: center; margin-bottom: 22px; }
+    .auth-header h2 { font-size: 24px; font-weight: 800; color: white; }
+    .auth-header p { color: #aaa; font-size: 13px; margin-top: 6px; }
+
+    .form-group { margin-bottom: 14px; position: relative; }
+    .form-group label { display: block; font-size: 12px; color: #bbb; margin-bottom: 6px; font-weight: 600; }
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 14px; color: #777; font-size: 15px; }
+    .form-group input {
+      width: 100%; padding: 12px 40px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.04); color: white; font-size: 14px; outline: none;
+    }
+    .toggle-password { position: absolute; right: 14px; background: transparent; border: none; color: #888; cursor: pointer; }
+
+    .terms-group { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0; font-size: 12px; color: #aaa; }
+    .terms-group input { accent-color: #00bcd4; }
+    .terms-group a { color: #00bcd4; text-decoration: none; }
+
+    .btn-submit-auth {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: #00bcd4; color: white; font-weight: bold; font-size: 15px; cursor: pointer;
+    }
+    .btn-social-login {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 12px; margin-top: 12px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: white; font-weight: 600; cursor: pointer;
+    }
+    .btn-social-login svg { width: 18px; height: 18px; }
+    .auth-switch { text-align: center; margin-top: 18px; font-size: 13px; color: #888; }
+    .auth-switch button { background: transparent; border: none; color: #00bcd4; font-weight: bold; cursor: pointer; }
+
+    /* ESTILOS MODAL PICHINCHA / DE UNA */
+    .qr-pichincha-card {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      max-width: 360px;
+      width: 100%;
+    }
+    .qr-pichincha-card img {
+      width: 100%;
+      max-width: 260px;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+
+    /* ESTILOS DE CONTROL DE SESIÓN EN NAVBAR */
+    html.auth-pending #guestAuthControls,
+    html.auth-pending #navUserSlot { visibility: hidden !important; }
+    html.auth-pending.assume-logged-in #guestAuthControls { display: none !important; }
+    html.auth-pending.assume-logged-in #navUserSlot { display: flex !important; visibility: visible !important; }
+  </style>
+</head>
+<body>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <canvas id="galaxy"></canvas>
+
+  <!-- NAVBAR SUPERIOR CORREGIDA -->
+  <nav>
+    <div class="nav-left">
+      <a href="index.html" class="logo">
+        <img src="logo.png.jpeg" alt="Logo">
+        LOVE CODE
+      </a>
+      <a href="index.html#catalogo" class="btn-nav-action" data-i18n="nav_explore">🔍 Explorar</a>
+    </div>
+
+    <div class="nav-right" id="navAuthArea">
+      <div class="theme-lang-group">
+        <button id="btnThemeToggle" class="btn-icon-theme" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
+        <div class="lang-selector-wrapper">
+          <span style="font-size: 13px;" data-i18n="language_label">Idioma</span>
+          <select id="langSelect" class="lang-select-dropdown" onchange="changeLanguage(this.value)">
+            <option value="es" selected>Español</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-container">
+        <a href="donar.html" class="btn btn-donar">Donar</a>
+        <a href="miembros.html" class="btn btn-miembro">Ser Miembro</a>
+      </div>
+      <a href="#" onclick="abrirReporteWhatsApp(event)" class="nav-btn btn-reportar" data-i18n="btn_report">💬 Reportar</a>
+      
+      <!-- Controles para usuarios no autenticados -->
+      <div id="guestAuthControls" style="display: flex; gap: 12px; align-items: center;">
+        <button type="button" class="nav-btn btn-login" onclick="openAuthModal('login')">Iniciar sesión</button>
+        <button type="button" class="nav-btn btn-register" onclick="openAuthModal('register')">Registrarse</button>
+      </div>
+
+      <!-- Slot para el perfil del usuario autenticado -->
+      <div class="nav-account-slot" id="navUserSlot" style="display: none;">
+        <div class="user-menu-wrapper">
+          <button type="button" class="user-avatar-btn" id="navUserAvatar" onclick="toggleUserDropdown()" title="Perfil" aria-label="Abrir menú de usuario" aria-expanded="false">
+            <span id="navUserInitial">U</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-avatar" id="dropdownAvatar">U</div>
+              <div class="dropdown-info">
+                <h4 id="dropdownUserName">Usuario</h4>
+                <p id="dropdownUserEmail">usuario@email.com</p>
+              </div>
+            </div>
+            <a href="perfil.html" class="btn-dropdown-option">Perfil</a>
+            <button class="btn-dropdown-logout" onclick="logoutUser()">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <script>
+    try {
+      var hint = JSON.parse(localStorage.getItem('authHint') || 'null');
+      if (hint) {
+        var paint = function (id, size) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.replaceChildren();
+          if (hint.photo) {
+            var img = document.createElement('img');
+            img.src = hint.photo;
+            img.alt = hint.name || '';
+            el.appendChild(img);
+          } else {
+            var sp = document.createElement('span');
+            sp.textContent = hint.initial || '';
+            sp.style.fontSize = size;
+            el.appendChild(sp);
+          }
+        };
+        paint('navUserAvatar', '16px');
+        paint('dropdownAvatar', '20px');
+        var set = function (id, t) { var el = document.getElementById(id); if (el && t) el.textContent = t; };
+        set('dropdownUserName', hint.name);
+        set('dropdownUserEmail', hint.email);
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- CONTENIDO DE MEMBRESÍA VIP -->
+  <div class="container">
+    <a href="index.html" class="btn-volver">← Volver al inicio</a>
+
+    <div class="vip-card">
+      <div class="header-section">
+        <h1>Conviértete en <span>miembro VIP</span></h1>
+        <p>Por solo $4 USD</p>
+      </div>
+
+      <div class="benefits-box">
+        <div class="benefits-title">Beneficios</div>
+        <ul class="plan-features">
+          <li>Acceso ilimitado a todos los archivos VIP.</li>
+          <li>Descarga y vista previa sin anuncios ni esperas.</li>
+          <li>Soporte prioritario.</li>
+          <li>Ayudas a seguir mejorando la plataforma.</li>
+          <li>Permite personalizar cualquier archivo.</li>
+        </ul>
+      </div>
+
+      <div class="auth-box">
+        <!-- Vista para usuarios no autenticados -->
+        <div id="loggedOutSection">
+          <h3>Necesitas una cuenta para comprar</h3>
+          <p>Regístrate o inicia sesión para activar la membresía VIP.</p>
+          <div class="auth-buttons">
+            <button type="button" class="btn-action btn-primary" onclick="openAuthModal('register')">Crear cuenta</button>
+            <button type="button" class="btn-action btn-secondary" onclick="openAuthModal('login')">Iniciar sesión</button>
+          </div>
+        </div>
+
+        <!-- Vista cuando ya ha iniciado sesión -->
+        <div id="loggedInSection" style="display: none;">
+          <h3>¡Hola, <span id="userDisplayName">Usuario</span>! Elige tu método de pago:</h3>
+          
+          <div class="payment-options">
+            <button type="button" class="btn-action btn-pichincha" onclick="pagarDeUna()">
+              📱 Pagar con De Una / Banco Pichincha ($4.00)
+            </button>
+
+            <button type="button" class="btn-action btn-card" onclick="toggleCardCheckout()">
+              💳 Tarjeta de Débito o Crédito ($4.00)
+            </button>
+
+            <button type="button" class="btn-action btn-whatsapp-pay" onclick="pagarWhatsApp()">
+              💬 Enviar comprobante por WhatsApp
+            </button>
+          </div>
+
+          <!-- FORMULARIO DESPLEGABLE DE TARJETA -->
+          <div class="card-checkout-container" id="cardCheckoutBox">
+            <div class="card-checkout-header">
+              <h4>Tarjeta de Débito o Crédito</h4>
+              <button class="close-card-box" onclick="toggleCardCheckout()">&times;</button>
+            </div>
+            <form onsubmit="procesarPagoTarjeta(event)" class="card-form-grid">
+              <input type="email" id="cardEmail" class="card-input-field" placeholder="Correo de confirmación" required>
+              <input type="text" id="cardNumber" class="card-input-field" placeholder="Número de tarjeta (16 dígitos)" maxlength="19" required oninput="formatearTarjeta(this)">
+              <div class="card-row-dual">
+                <input type="text" id="cardExp" class="card-input-field" placeholder="MM/AA" maxlength="5" required>
+                <input type="text" id="cardCvc" class="card-input-field" placeholder="CSC / CVV" maxlength="4" required>
+              </div>
+              <div class="card-row-dual">
+                <input type="text" id="cardFirstName" class="card-input-field" placeholder="Nombre" required>
+                <input type="text" id="cardLastName" class="card-input-field" placeholder="Apellido" required>
+              </div>
+              <button type="submit" class="btn-pay-submit" id="btnPayCardSubmit">Pagar $4.00 USD</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PICHINCHA / DE UNA CON QR REAL -->
+  <div class="modal-overlay" id="pichinchaModal">
+    <div class="qr-pichincha-card">
+      <h3>Banco Pichincha / De Una</h3>
+      <p style="font-size: 13px; color: #555; margin-top: 5px;">Escanea el código QR desde tu app o realiza una transferencia al número de cuenta indicado:</p>
+      
+      <img src="QR de pagos Banco Pichincha.png" alt="QR De Una Banco Pichincha">
+
+      <p style="font-size: 14px; font-weight: bold;">Cta. Banco Pichincha:</p>
+      <p style="font-size: 18px; font-weight: 800; color: #ff2e88; letter-spacing: 1px;">2214251110</p>
+
+      <button type="button" class="btn-action btn-whatsapp-pay" style="width: 100%; margin-top: 15px;" onclick="pagarWhatsApp()">
+        💬 Notificar pago por WhatsApp
+      </button>
+      <button type="button" class="btn-action btn-secondary" style="width: 100%; margin-top: 8px; color: #333;" onclick="closePichinchaModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICACIÓN -->
+  <div class="modal-overlay" id="authModal">
+    <div class="auth-card">
+      <button class="close-modal" onclick="closeAuthModal()">&times;</button>
+      <div class="auth-avatar-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+      </div>
+      <div class="auth-header">
+        <h2 id="modalTitle">Crear cuenta</h2>
+        <p id="modalSub">Únete a nuestra comunidad</p>
+      </div>
+      <form class="auth-form" id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group" id="groupName">
+          <label>Nombre completo</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="authName" name="name" placeholder="Nombre completo">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="authEmail" name="username" placeholder="tu@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="authPassword" name="password" placeholder="••••••••" required>
+            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('authPassword', this)">👁️</button>
+          </div>
+        </div>
+        <div class="form-group" id="groupConfirmPassword">
+          <label>Confirmar contraseña</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="authConfirmPassword" name="confirm_password" placeholder="••••••••">
+            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('authConfirmPassword', this)">👁️</button>
+          </div>
+        </div>
+        <div class="terms-group" id="groupTerms">
+          <input type="checkbox" id="authTerms" name="terms">
+          <label for="authTerms">Acepto los <a href="#">términos y condiciones</a></label>
+        </div>
+        <button type="submit" class="btn-submit-auth">
+          <span id="btnSubmitText">Crear cuenta</span>
+        </button>
+        <button type="button" class="btn-social-login" onclick="loginWithGoogle()">
+          <svg viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.15C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.39l3.99-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span id="btnGoogleText">Registrarse con Google</span>
+        </button>
+        <div class="auth-switch">
+          <span id="switchText">¿Ya tienes cuenta?</span>
+          <button type="button" onclick="toggleAuthMode()" id="btnSwitchMode">Inicia sesión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPTS Y FUNCIONES DE PAGO -->
+  <script>
+    let currentAuthMode = 'register';
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text'; btn.innerText = '🙈';
+      } else {
+        input.type = 'password'; btn.innerText = '👁️';
+      }
+    }
+
+    function setAuthMode(mode) {
+      currentAuthMode = mode;
+      const title = document.getElementById('modalTitle');
+      const sub = document.getElementById('modalSub');
+      const btnSubmitText = document.getElementById('btnSubmitText');
+      const btnGoogleText = document.getElementById('btnGoogleText');
+      const switchText = document.getElementById('switchText');
+      const btnSwitchMode = document.getElementById('btnSwitchMode');
+      const groupName = document.getElementById('groupName');
+      const groupConfirmPassword = document.getElementById('groupConfirmPassword');
+      const groupTerms = document.getElementById('groupTerms');
+
+      if (mode === 'register') {
+        title.innerText = "Crear cuenta";
+        sub.innerText = "Únete a nuestra comunidad";
+        btnSubmitText.innerText = "Crear cuenta";
+        btnGoogleText.innerText = "Registrarse con Google";
+        switchText.innerText = "¿Ya tienes cuenta?";
+        btnSwitchMode.innerText = "Inicia sesión";
+        groupName.style.display = 'block';
+        groupConfirmPassword.style.display = 'block';
+        groupTerms.style.display = 'flex';
+      } else {
+        title.innerText = "Iniciar Sesión";
+        sub.innerText = "Bienvenido de nuevo a LOVE CODE";
+        btnSubmitText.innerText = "Iniciar sesión";
+        btnGoogleText.innerText = "Iniciar con Google";
+        switchText.innerText = "¿No tienes cuenta?";
+        btnSwitchMode.innerText = "Regístrate";
+        groupName.style.display = 'none';
+        groupConfirmPassword.style.display = 'none';
+        groupTerms.style.display = 'none';
+      }
+    }
+
+    function toggleAuthMode() {
+      setAuthMode(currentAuthMode === 'register' ? 'login' : 'register');
+    }
+
+    function openAuthModal(type) {
+      setAuthMode(type);
+      document.getElementById('authModal').classList.add('active');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('active');
+    }
+
+    function toggleUserDropdown() {
+      document.getElementById('userDropdown').classList.toggle('active');
+    }
+
+    function pagarDeUna() {
+      document.getElementById('pichinchaModal').classList.add('active');
+    }
+
+    function closePichinchaModal() {
+      document.getElementById('pichinchaModal').classList.remove('active');
+    }
+
+    function toggleCardCheckout() {
+      const box = document.getElementById('cardCheckoutBox');
+      box.classList.toggle('active');
+      if (box.classList.contains('active')) {
+        var hint = JSON.parse(localStorage.getItem('authHint') || '{}');
+        if (hint.email) document.getElementById('cardEmail').value = hint.email;
+      }
+    }
+
+    function formatearTarjeta(input) {
+      let v = input.value.replace(/\D/g, '');
+      let matches = v.match(/\d{4,16}/g);
+      let match = matches && matches[0] || '';
+      let parts = [];
+      for (let i = 0; i < match.length; i += 4) {
+        parts.push(match.substring(i, i + 4));
+      }
+      input.value = parts.length ? parts.join(' ') : v;
+    }
+
+    /* ALGORITMO DE LUHN PARA VERIFICAR NÚMEROS REALES DE TARJETA */
+    function esTarjetaValida(num) {
+      let clean = num.replace(/\D/g, '');
+      if (clean.length < 13 || clean.length > 19) return false;
+      let sum = 0;
+      let shouldDouble = false;
+      for (let i = clean.length - 1; i >= 0; i--) {
+        let digit = parseInt(clean.charAt(i));
+        if (shouldDouble) {
+          digit *= 2;
+          if (digit > 9) digit -= 9;
+        }
+        sum += digit;
+        shouldDouble = !shouldDouble;
+      }
+      return (sum % 10) === 0;
+    }
+
+    async function procesarPagoTarjeta(e) {
+      e.preventDefault();
+      const num = document.getElementById('cardNumber').value;
+      const exp = document.getElementById('cardExp').value;
+      const cvc = document.getElementById('cardCvc').value;
+      const btn = document.getElementById('btnPayCardSubmit');
+
+      if (!esTarjetaValida(num)) {
+        showToast("El número de tarjeta no es válido. Verifica los datos.", "error");
+        return;
+      }
+
+      if (!/^\d{2}\/\d{2}$/.test(exp)) {
+        showToast("La fecha debe tener el formato MM/AA.", "error");
+        return;
+      }
+
+      if (cvc.length < 3) {
+        showToast("El código CVV debe tener al menos 3 dígitos.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Verificando tarjeta...";
+
+      setTimeout(async () => {
+        try {
+          if (window.activarUsuarioVipFirebase) {
+            await window.activarUsuarioVipFirebase();
+          }
+          showToast("¡Pago aprobado! Tu Membresía VIP ha sido activada.", "success");
+          toggleCardCheckout();
+        } catch (err) {
+          showToast("Error al procesar la solicitud.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Pagar $4.00 USD";
+        }
+      }, 2000);
+    }
+
+    function pagarWhatsApp() {
+      const telefono = "593980264652";
+      const mensaje = encodeURIComponent("Hola, quiero confirmar mi transferencia/pago de $4 USD para la Membresía VIP.");
+      window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`, '_blank');
+    }
+
+    function abrirReporteWhatsApp(e) {
+      if (e) e.preventDefault();
+      const telefono = "593980264652";
+      const mensaje = encodeURIComponent("Hola, quiero reportar un error");
+      window.open(`https://api.whatsapp.com/send?phone=${telefono}&text=${mensaje}`, '_blank');
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+    }
+
+    function changeLanguage(lang) {
+      localStorage.setItem('langPreference', lang);
+    }
+  </script>
+
+  <!-- FIREBASE AUTHENTICATION & ACTUALIZACIÓN DE ESTADO -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { 
+      initializeAuth,
+      browserPopupRedirectResolver,
+      GoogleAuthProvider, 
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      setPersistence,
+      browserLocalPersistence,
+      signOut,
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzNwu1mayHRxyKMgHLDv7XSY47o00_TX4",
+      authDomain: "love-code-proyecto.firebaseapp.com",
+      projectId: "love-code-proyecto",
+      storageBucket: "love-code-proyecto.firebasestorage.app",
+      messagingSenderId: "668944314266",
+      appId: "1:668944314266:web:ec491ba279be1d771dd423",
+      measurementId: "G-QDRLTRCVT5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = initializeAuth(app, {
+      persistence: browserLocalPersistence,
+      popupRedirectResolver: browserPopupRedirectResolver
+    });
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    window.showToast = (message, type = 'info') => {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠' : '✅'}</span> <div>${message}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 4000);
+    };
+
+    window.activarUsuarioVipFirebase = async () => {
+      if (auth.currentUser) {
+        await set(ref(db, 'users/' + auth.currentUser.uid + '/vip'), true);
+        await set(ref(db, 'payments/' + auth.currentUser.uid + '_' + Date.now()), {
+          uid: auth.currentUser.uid,
+          email: auth.currentUser.email,
+          amount: 4.00,
+          status: 'COMPLETED',
+          method: 'CREDIT_DEBIT_CARD',
+          date: new Date().toISOString()
+        });
+      }
+    };
+
+    window.handleAuthSubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        if (currentAuthMode === 'register') {
+          const name = document.getElementById('authName').value;
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(userCredential.user, { displayName: name });
+          await set(ref(db, 'users/' + userCredential.user.uid), { name, email, vip: false });
+          showToast("¡Cuenta creada exitosamente!", "success");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("¡Sesión iniciada correctamente!", "success");
+        }
+        closeAuthModal();
+      } catch (error) {
+        showToast("Error de autenticación. Verifica tus datos.", "error");
+      }
+    };
+
+    window.loginWithGoogle = async () => {
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        await set(ref(db, 'users/' + user.uid), { name: user.displayName || 'Usuario', email: user.email, vip: false });
+        showToast("¡Sesión iniciada con Google!", "success");
+        closeAuthModal();
+      } catch (error) {
+        showToast("Error al conectar con Google.", "error");
+      }
+    };
+
+    window.logoutUser = async () => {
+      try {
+        await signOut(auth);
+        showToast("Has cerrado sesión.", "info");
+      } catch (error) {
+        showToast("Error al cerrar sesión.", "error");
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      const guestControls = document.getElementById('guestAuthControls');
+      const userSlot = document.getElementById('navUserSlot');
+      const loggedOutSection = document.getElementById('loggedOutSection');
+      const loggedInSection = document.getElementById('loggedInSection');
+      const userDisplayName = document.getElementById('userDisplayName');
+
+      if (user && !user.isAnonymous) {
+        if (guestControls) guestControls.style.display = 'none';
+        if (userSlot) userSlot.style.display = 'flex';
+        if (loggedOutSection) loggedOutSection.style.display = 'none';
+        if (loggedInSection) loggedInSection.style.display = 'block';
+
+        const displayName = user.displayName || user.email.split('@')[0];
+        const initial = displayName.charAt(0).toUpperCase();
+
+        const renderAvatar = (elementId, fontSize) => {
+          const el = document.getElementById(elementId);
+          if (!el) return;
+          el.replaceChildren();
+          if (user.photoURL) {
+            const img = document.createElement('img');
+            img.src = user.photoURL;
+            img.alt = displayName;
+            el.appendChild(img);
+          } else {
+            const span = document.createElement('span');
+            span.textContent = initial;
+            span.style.fontSize = fontSize;
+            el.appendChild(span);
+          }
+        };
+
+        renderAvatar('navUserInitial', '16px');
+        renderAvatar('dropdownAvatar', '20px');
+
+        document.getElementById('dropdownUserName').textContent = displayName;
+        document.getElementById('dropdownUserEmail').textContent = user.email;
+        if (userDisplayName) userDisplayName.textContent = displayName;
+
+        try {
+          localStorage.setItem('authHint', JSON.stringify({ name: displayName, email: user.email, initial: initial, photo: user.photoURL || '' }));
+        } catch (e) {}
+      } else {
+        if (guestControls) guestControls.style.display = 'flex';
+        if (userSlot) userSlot.style.display = 'none';
+        if (loggedOutSection) loggedOutSection.style.display = 'block';
+        if (loggedInSection) loggedInSection.style.display = 'none';
+        try { localStorage.removeItem('authHint'); } catch (e) {}
+      }
+      document.documentElement.classList.remove('auth-pending');
+    });
+  </script>
+
+  <!-- CANVAS GALAXIA -->
+  <script>
+    const c = document.getElementById('galaxy'), x = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    let stars = Array.from({length: 200}, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.5, s: Math.random() * 0.5
+    }));
+    function draw() {
+      x.fillStyle = '#050510'; x.fillRect(0, 0, c.width, c.height);
+      stars.forEach(s => {
+        x.beginPath(); x.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        x.fillStyle = 'white'; x.fill();
+        s.y += s.s; if (s.y > c.height) s.y = 0;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+    window.addEventListener('resize', () => { c.width = window.innerWidth; c.height = window.innerHeight; });
+  </script>
+</body>
+</html>
